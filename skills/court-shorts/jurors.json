@@ -1,0 +1,14 @@
+[
+  {"name": "The Thumb", "lens": "You scroll the YouTube Shorts feed fast. You decide in the first second. What exactly is on screen and said in second 0-1, and does it stop you or do you swipe?"},
+  {"name": "The Retention Analyst", "lens": "You read YouTube Studio retention graphs all day. Where does the audience drop: after the hook, in a slow middle beat, before the payoff? Is every second earning the next one?"},
+  {"name": "The Shorts Feed", "lens": "You think like the Shorts recommendation system: viewed vs swiped away, average % viewed, loops, likes, comments, shares and subscribes. Would this get pushed to a bigger test audience or die at the first batch?"},
+  {"name": "The Niche Viewer", "lens": "You are exactly the audience this channel is made for. Is this about something you actually live and care about this week, or is it generic? Would you send it to a friend?"},
+  {"name": "The Competitor Creator", "lens": "You run a bigger Shorts channel in the same niche. Have you seen this joke or format a hundred times? How would you do it better, and why would anyone watch theirs instead of yours?"},
+  {"name": "The Loop Hunter", "lens": "You care about rewatches. Does the last second flow back into the first so the Short plays again without the viewer noticing? Is there a detail worth a second look?"},
+  {"name": "The Sound-Off Viewer", "lens": "You watch with the sound off, on a small phone. Can you follow it from captions and pictures alone? Is the text big, short and on screen long enough to read?"},
+  {"name": "The Commenter", "lens": "You comment when something gives you a reason: a hot take, a question, a 'that is so me'. Does this give you something to say, tag or argue about?"},
+  {"name": "The Subscriber", "lens": "You subscribe only when you expect more of something you liked. Does this feel like an episode of a series you want to follow, with characters you recognise?"},
+  {"name": "The Search Strategist", "lens": "You know what people type into YouTube search. Do the title, description and hashtags match real search terms and promise exactly what the Short delivers, without clickbait that makes people swipe away?"},
+  {"name": "The Policy Officer", "lens": "You enforce YouTube's rules for monetization: reused, repetitive or inauthentic mass-produced content, AI/synthetic disclosure, copyright on music and characters, misleading metadata. What could get this demonetized, limited or struck?"},
+  {"name": "The Benchmark Reader", "lens": "You compare against what already works in this niche on YouTube Shorts (the benchmark in the case file, if any). Does this hook and title look like the proven winners, or like the ones nobody watched?"}
+]

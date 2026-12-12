@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=block" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root { --ice: #1565c0; --ice2: #8fd8ff; --navy: #0d2240; --glass: rgba(255, 255, 255, 0.84); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b1426; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0b1426;
+        font-family: "Inter", -apple-system, sans-serif; }
+      #cam { position: absolute; inset: 0; transform-origin: 50% 45%; }
+      #main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      /* cold look on top of the graded footage */
+      #tint { position: absolute; inset: 0; pointer-events: none; background: #5f9dff; mix-blend-mode: soft-light; opacity: 0.22; }
+      #frost { position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(ellipse 78% 62% at 50% 46%, rgba(255,255,255,0) 58%, rgba(200,230,255,0.42) 100%); }
+      #snow { position: absolute; inset: 0; pointer-events: none; opacity: 0.35; }
+      .fl { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.9); }
+
+      /* glass cards */
+      .glass { background: var(--glass); border-radius: 44px; box-shadow: 0 24px 60px rgba(5, 20, 50, 0.35);
+        border: 2px solid rgba(255,255,255,0.9); }
+
+      /* 1. notification */
+      #notif { position: absolute; left: 40px; top: 70px; width: 1000px; height: 170px; display: flex; align-items: center;
+        gap: 28px; padding: 0 34px; }
+      #nicon { width: 104px; height: 104px; border-radius: 26px; background: #f7f2ea; padding: 6px; }
+      #ntxt { flex: 1; color: var(--navy); }
+      #nhead { display: flex; justify-content: space-between; font-size: 30px; font-weight: 700; color: #5a6b85; letter-spacing: 0.02em; }
+      #nmsg { margin-top: 8px; font-size: 44px; font-weight: 800; }
+      #nmsg span { color: var(--ice); }
+
+      /* 2. toggle */
+      #toggle { position: absolute; left: 90px; top: 300px; width: 900px; height: 190px; display: flex; align-items: center;
+        justify-content: space-between; padding: 0 50px; }
+      #tl { font-size: 58px; font-weight: 900; color: var(--navy); display: flex; align-items: center; gap: 22px; }
+      #sw { position: relative; width: 190px; height: 104px; border-radius: 52px; background: #c9d3e0; }
+      #knob { position: absolute; left: 7px; top: 7px; width: 90px; height: 90px; border-radius: 50%; background: #fff;
+        box-shadow: 0 6px 14px rgba(0,0,0,0.25); }
+      #ton { position: absolute; left: 0; right: 0; top: 515px; text-align: center; opacity: 0; }
+      #ton span { display: inline-block; padding: 14px 34px; border-radius: 30px; background: var(--ice); font-size: 38px;
+        font-weight: 800; color: #fff; letter-spacing: 0.16em; box-shadow: 0 10px 30px rgba(5,20,50,0.35); }
+
+      /* 3. clock */
+      #clock { position: absolute; left: 190px; top: 260px; width: 700px; height: 330px; text-align: center; padding-top: 34px; }
+      #clab { font-size: 38px; font-weight: 800; color: #5a6b85; letter-spacing: 0.12em; }
+      #cnum { position: relative; height: 200px; margin-top: 4px; }
+      .cn { position: absolute; left: 0; right: 0; font-size: 190px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; }
+      #c20 { color: var(--navy); }
+      #c18 { color: var(--ice); opacity: 0; }
+      #strike { position: absolute; left: 120px; top: 108px; width: 460px; height: 16px; border-radius: 8px; background: #e53935;
+        transform-origin: 0 50%; }
+
+      /* 4. quality chip */
+      #chip { position: absolute; left: 0; right: 0; top: 330px; text-align: center; opacity: 0; }
+      #chip > div { display: inline-flex; align-items: center; gap: 22px; padding: 30px 52px; font-size: 60px; font-weight: 900; color: var(--navy); }
+      #chk { width: 74px; height: 74px; border-radius: 50%; background: var(--ice); display: flex; align-items: center; justify-content: center; flex: none; }
+      #chk svg { display: block; width: 44px; height: 44px; }
+
+      /* captions: frosted pills */
+      .cg { position: absolute; left: 0; right: 0; top: 1270px; text-align: center; opacity: 0; visibility: hidden; }
+      .ct { display: inline-block; padding: 16px 40px 22px; border-radius: 40px; background: rgba(255,255,255,0.86);
+        font-size: 74px; font-weight: 900; color: var(--navy); letter-spacing: -0.02em;
+        box-shadow: 0 14px 40px rgba(5,20,50,0.35); }
+      .ct b { color: var(--ice); font-weight: 900; }
+
+      /* end card */
+      #endshade { position: absolute; inset: 0; background: rgba(11, 30, 60, 0.35); opacity: 0; }
+      #end { position: absolute; left: 90px; top: 520px; width: 900px; padding: 60px 50px 56px; text-align: center; opacity: 0; }
+      #e0 { display: inline-flex; align-items: center; gap: 16px; font-size: 36px; font-weight: 800; color: var(--ice); letter-spacing: 0.2em; }
+      #e1 { margin-top: 18px; font-size: 92px; font-weight: 900; color: var(--navy); line-height: 1.02; letter-spacing: -0.03em; }
+      #e2 { margin-top: 26px; font-size: 54px; font-weight: 800; color: var(--navy); }
+      #e2 b { color: var(--ice); }
+      #e3 { margin-top: 10px; font-size: 40px; font-weight: 600; color: #5a6b85; }
+      #ebrand { margin-top: 40px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+      #elogo { width: 130px; height: 130px; border-radius: 50%; background: #f7f2ea; padding: 6px; }
+      #ebt { text-align: left; font-size: 36px; font-weight: 700; color: var(--navy); line-height: 1.35; }
+      #ebt span { color: var(--ice); }
+    </style>
+  </head>
+  <body>
+    <!-- IMG_0477 "Mod iarnă": cooled with ffmpeg-skill color.py, cut with cut.py (source 1.22–11.98, silence at the start removed),
+         last frame held 2.6 s for the end card -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="13.36"
+      data-width="1080" data-height="1920" data-motion-blur="off">
+      <div id="cam">
+        <video id="main" class="clip" src="assets/video/main.mp4" muted playsinline
+          data-start="0" data-duration="13.36" data-media-start="0" data-track-index="0"></video>
+      </div>
+      <div id="tint"></div>
+      <div id="frost"></div>
+      <div id="snow"></div>
+
+      <div id="notif" class="glass">
+        <img id="nicon" src="assets/img/logo.png" alt="" />
+        <div id="ntxt">
+          <div id="nhead"><span>COFFEE TALK</span><span>acum</span></div>
+          <div id="nmsg">Începe <span>programul de iarnă</span></div>
+        </div>
+      </div>
+
+      <div id="toggle" class="glass">
+        <div id="tl">
+          <svg width="64" height="64" viewBox="0 0 64 64"><g stroke="#1565c0" stroke-width="6" stroke-linecap="round" fill="none">
+            <path d="M32 4v56M7.8 18l48.4 28M7.8 46l48.4-28"/><path d="M24 8l8 8 8-8M24 56l8-8 8 8"/></g></svg>
+          Program de iarnă
+        </div>
+        <div id="sw"><div id="knob"></div></div>
+      </div>
+      <div id="ton"><span>MOD IARNĂ ACTIVAT</span></div>
+
+      <div id="clock" class="glass">
+        <div id="clab">ÎNCHIDEM LA</div>
+        <div id="cnum"><div id="c20" class="cn">20:00</div><div id="c18" class="cn">18:00</div><div id="strike"></div></div>
+      </div>
+
+      <div id="chip"><div class="glass"><div id="chk"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M9 23l9 9 17-19" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Aceeași calitate</div></div>
+
+      <div id="caps"></div>
+
+      <div id="endshade"></div>
+      <div id="end" class="glass">
+        <div id="e0">COFFEE TALK</div>
+        <div id="e1">Program<br />de iarnă</div>
+        <div id="e2">Închidem la <b>18:00</b></div>
+        <div id="e3">aceeași cafea bună</div>
+        <div id="ebrand">
+          <img id="elogo" src="assets/img/logo.png" alt="Coffee Talk" />
+          <div id="ebt">Str. Avram Iancu 15, Constanța<br /><span>@coffee_talk_cta</span></div>
+        </div>
+      </div>
+
+      <audio id="mix" class="clip" src="assets/audio/mix.wav" data-start="0" data-duration="13.36"
+        data-media-start="0" data-volume="1" data-track-index="10"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const DUR = 13.36, END = 10.8;
+
+      // ---- snow: deterministic flakes, motion driven by the timeline (seek-safe)
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const snow = document.getElementById("snow");
+      for (let i = 0; i < 90; i++) {
+        const f = document.createElement("div");
+        const s = 5 + rnd() * 12;
+        f.className = "fl";
+        Object.assign(f.style, { width: s + "px", height: s + "px", left: rnd() * 1080 + "px", top: -40 + "px", opacity: 0.5 + rnd() * 0.5 });
+        snow.appendChild(f);
+        const speed = 160 + rnd() * 260, drift = (rnd() - 0.5) * 160, y0 = rnd() * 1960;
+        // each flake falls from y0 and wraps: two passes cover the whole clip
+        const dist = speed * DUR;
+        tl.fromTo(f, { y: y0, x: 0 }, { y: y0 + dist, x: drift, duration: DUR, ease: "none",
+          modifiers: { y: (v) => (parseFloat(v) % 1980) + "px" } }, 0);
+      }
+      tl.to("#snow", { opacity: 1, duration: 0.6 }, 2.76);
+
+      // ---- 1. notification drops in
+      tl.fromTo("#notif", { y: -260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 0.05);
+      tl.to("#notif", { y: -260, opacity: 0, duration: 0.35, ease: "power3.in" }, 1.6);
+
+      // ---- 2. "intrăm la program de iarnă": the toggle flips ON on "iarnă"
+      tl.fromTo("#toggle", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.8)" }, 1.75);
+      tl.to("#knob", { x: 86, duration: 0.22, ease: "power2.inOut" }, 2.76);
+      tl.to("#sw", { backgroundColor: "#1565c0", duration: 0.22 }, 2.76);
+      tl.fromTo("#ton", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, 2.86);
+      tl.fromTo("#frost", { opacity: 0.6 }, { opacity: 1, duration: 0.5 }, 2.76);
+      tl.to(["#toggle", "#ton"], { opacity: 0, y: -40, duration: 0.3, ease: "power2.in" }, 4.4);
+
+      // ---- 3. "nu mai ținem până la 8 ... doar până la 6": 20:00 gets struck, flips to 18:00
+      tl.fromTo("#clock", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.8)" }, 5.0);
+      tl.to("#c20", { scale: 1.08, duration: 0.1, yoyo: true, repeat: 1 }, 6.1);
+      tl.set("#strike", { scaleX: 0, rotation: -8 }, 0);
+      tl.to("#strike", { scaleX: 1, duration: 0.25, ease: "power2.out" }, 6.7);
+      tl.to(["#c20", "#strike"], { y: -60, opacity: 0, duration: 0.2, ease: "power2.in" }, 7.3);
+      tl.fromTo("#c18", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: "back.out(2)" }, 7.42);
+      tl.to("#clock", { opacity: 0, y: -40, duration: 0.3, ease: "power2.in" }, 8.3);
+
+      // ---- 4. "aceeași calitate"
+      tl.fromTo("#chip", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, 9.36);
+      tl.to("#chip", { opacity: 0, y: -30, duration: 0.25 }, END - 0.15);
+
+      // ---- captions (local Whisper, output time = source - 1.22)
+      const G = [
+        ["Fraților,", 0.1, 0.46], ["pentru că", 0.46, 0.8], ["închidem <b>terasa</b>", 0.8, 1.62],
+        ["și intrăm", 1.62, 2.26], ["la program", 2.26, 2.58], ["de <b>iarnă</b>", 2.58, 3.1],
+        ["o să <b>scurtăm</b>", 3.1, 3.76], ["puțin programul", 3.76, 4.46], ["la cafenea.", 4.46, 5.0],
+        ["Nu o să mai", 5.0, 5.54], ["ținem până la <b>8</b>", 5.54, 6.24], ["deschis,", 6.24, 6.58],
+        ["o să ținem", 6.58, 7.0], ["doar până la <b>6</b>", 7.0, 7.78], ["dar stați", 7.78, 8.54],
+        ["liniștiți,", 8.54, 8.88], ["că aceeași", 8.88, 9.36], ["<b>calitate</b>", 9.36, 9.66],
+        ["o să găsiți", 9.66, 10.14], ["la <b>cafea</b>.", 10.14, 10.66],
+      ];
+      const caps = document.getElementById("caps");
+      G.forEach(([t, a, b], i) => {
+        const d = document.createElement("div");
+        d.className = "cg"; d.id = "g" + i;
+        d.innerHTML = '<div class="ct">' + t + "</div>";
+        caps.appendChild(d);
+        tl.set("#g" + i, { visibility: "visible" }, a);
+        tl.fromTo("#g" + i, { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.12, ease: "back.out(2)" }, a);
+        tl.set("#g" + i, { opacity: 0, visibility: "hidden" }, b);
+      });
+
+      // ---- gentle push-in while he talks, then the end card on the held frame
+      tl.fromTo("#cam", { scale: 1 }, { scale: 1.06, duration: END, ease: "none" }, 0);
+      tl.to("#main", { filter: "blur(10px) brightness(0.85)", duration: 0.4 }, END);
+      tl.to("#endshade", { opacity: 1, duration: 0.4 }, END);
+      tl.fromTo("#end", { opacity: 0, y: 80, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, END + 0.08);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
